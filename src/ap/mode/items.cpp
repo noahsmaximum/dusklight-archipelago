@@ -175,7 +175,8 @@ static void report_locations(const std::vector<std::string>& locs) {
     for (const auto& loc : locs) {
         const auto it = g_locationIds.find(loc);
         ap_log(fmt::format("report_location '{}' known={}", loc, it != g_locationIds.end()));
-        {
+        // Not one of this slot's locations: Ook's boomerang in an unshuffled Forest Temple.
+        if (it != g_locationIds.end()) {
             if (!g_checked.contains(it->second)) {
                 g_toSend.push_back(it->second);
                 g_checked.insert(it->second);

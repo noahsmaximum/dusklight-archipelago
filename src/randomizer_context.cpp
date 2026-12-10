@@ -171,6 +171,7 @@ std::optional<std::string> RandomizerContext::WriteToFile() {
     }
 
     out["mStartHour"] = static_cast<u16>(this->mStartHour);
+    out["mStartAsWolf"] = this->mStartAsWolf;
     out["mMapBits"] = static_cast<u16>(this->mMapBits);
 
     for (const auto& [stageRoomLayer, actorPatches] : this->mObjectPatches) {
@@ -376,6 +377,8 @@ std::optional<std::string> RandomizerContext::LoadFromHash(const std::string& ha
 
     // Starting hour
     this->mStartHour = in["mStartHour"].as<u8>();
+    // Starting form (seeds written before it existed start as human)
+    this->mStartAsWolf = in["mStartAsWolf"] && in["mStartAsWolf"].as<bool>();
     // Starting map bits
     this->mMapBits = in["mMapBits"].as<u8>();
 
@@ -1060,8 +1063,10 @@ void randomizer_returnToSpawn(bool tryOverride) {
         dComIfGs_offStageSwitch(1, 0x1B); // Wake up in jail cutscene
     }
 
-    // Turn the player back into Link if they are currently wolf
-    dComIfGs_setTransformStatus(TF_STATUS_HUMAN);
+    // Turn the player back into Link if they are currently wolf. A wolf start that can't
+    // transform yet stays a wolf: turned human, it would lose everything only a wolf can reach.
+    const bool stayWolf = randomizer_GetContext().mStartAsWolf && !dComIfGs_isEventBit(TRANSFORMING_UNLOCKED);
+    dComIfGs_setTransformStatus(stayWolf ? TF_STATUS_WOLF : TF_STATUS_HUMAN);
 
     // Return to spawn. If the spawn has been randomized, that's taken care of within the function
     dComIfGp_setNextStage("F_SP103", 1, 1, -1);
@@ -1396,6 +1401,9 @@ RandomizerContext WriteSeedData(randomizer::logic::world::World* world) {
         randoData.mStartHour = 18;
     else if (startTimeSetting == "Night")
         randoData.mStartHour = 24;
+
+    // Set starting form
+    randoData.mStartAsWolf = world->Setting("Starting Form") == "Wolf";
 
     // Actor Patches
     std::unordered_map<std::string, u8> objectFlowGroups{};

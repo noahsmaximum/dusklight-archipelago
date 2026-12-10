@@ -186,7 +186,7 @@ b_embed(randomizer_embeds "src/ap/ca_bundle.pem")
 
 # Versioning
 set(RANDOMIZER_VERSION "1.0.6")
-set(ARCHIPELAGO_VERSION "1.9.0")
+set(ARCHIPELAGO_VERSION "1.9.1")
 find_package(Git QUIET)
 if(GIT_FOUND)
     execute_process(

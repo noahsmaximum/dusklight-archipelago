@@ -3077,7 +3077,13 @@ HookAction hookPreItemItemGetNextExecute(ModContext*, void* args, void* retval, 
         i_this->setFlag(daItem_c::FLAG_INIT_GET_ITEM_e);
         BOOL haveItem = false;
 
-        switch (i_this->m_itemNo) {
+        // Ook's boomerang always gets the demo, as Dusklight's own itemGetNextExecute does: when
+        // the check holds the Gale Boomerang itself (not overridden), nothing else gives it, and
+        // Link only "catches" it in Ook's cutscene. Archipelago's unshuffled Forest Temple
+        // always leaves it there.
+        if (i_this->mOriginalItemNo == dItemNo_BOOMERANG_e) {
+            i_this->procInitGetDemoEvent();
+        } else switch (i_this->m_itemNo) {
         case dItemNo_HEART_e:
         case dItemNo_GREEN_RUPEE_e:
         case dItemNo_ARROW_10_e:

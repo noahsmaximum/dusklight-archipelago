@@ -56,6 +56,7 @@ public:
     std::unordered_map<std::string, itemLocationData> mItemLocations{};
 
     u8 mStartHour{0};
+    bool mStartAsWolf{false};
     u8 mMapBits{};
 
     struct ActorData {

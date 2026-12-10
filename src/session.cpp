@@ -269,6 +269,11 @@ void setupRandomizerFile() {
     // Map bits (fills in overworld on map)
     setRegionBit(randoData.mMapBits);
 
+    // Starting Form: Wolf. Link is made as whatever form the save says, so he spawns a wolf.
+    if (randoData.mStartAsWolf) {
+        dComIfGs_setTransformStatus(TF_STATUS_WOLF);
+    }
+
     // Other flags based on starting flags
     if (dComIfGs_isEventBit(CLEARED_FARON_TWILIGHT))
     {
